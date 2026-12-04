@@ -1,7 +1,8 @@
-import { Bell, BookOpen, Cog, KeyRound, LayoutDashboard, MessagesSquare, ShieldCheck, Sun, Trophy, UserPlus } from "lucide-react";
+import { Bell, BookOpen, Cog, KeyRound, LayoutDashboard, MessageCircle, MessagesSquare, ShieldCheck, Sun, Trophy, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
 import { requireParentPage } from "@/server/http";
+import { unreadTotal as messagesUnreadTotal } from "@/server/services/messages";
 import { getBrand } from "@/server/brand";
 import { fmtLagos, getParentAccess } from "@/server/services/access";
 import { unreadCount } from "@/server/services/notifications";
@@ -11,6 +12,7 @@ export default async function ParentLayout({ children }: { children: React.React
   // The layout also wraps the page where a code is entered, so it must load while the portal is locked.
   const s = await requireParentPage({ allowLocked: true });
   const [brand, unread, access] = await Promise.all([getBrand(), unreadCount(s.user.id, s.user.schoolId), getParentAccess(s.user.id)]);
+  const messagesUnread = access.active ? await messagesUnreadTotal(s.actor).catch(() => 0) : 0;
   const account = [
     { href: "/parent/access", label: "Parent access code", icon: <KeyRound /> },
     { href: "/parent/notifications", label: "Notifications", icon: <Bell />, badge: unread },
@@ -43,6 +45,7 @@ export default async function ParentLayout({ children }: { children: React.React
         { href: "/parent/learning?section=SCIENCE", label: "Science & Engineering", icon: <Cog /> },
         { href: "/parent/games", label: "Parent Challenges", icon: <Trophy /> },
         { href: "/parent/community", label: "Parent Community", icon: <MessagesSquare /> },
+        { href: "/parent/messages", label: "Messages", icon: <MessageCircle />, badge: messagesUnread },
         { href: "/parent/ideas", label: "Ideas Box", icon: <Sun /> },
       ],
     },

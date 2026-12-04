@@ -20,9 +20,11 @@ import {
   Trophy,
   UserRound,
   Users,
+  MessageCircle,
 } from "lucide-react";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
 import { requireStudentPage } from "@/server/http";
+import { unreadTotal as messagesUnreadTotal } from "@/server/services/messages";
 import { getBrand } from "@/server/brand";
 import { getAccessState } from "@/server/services/access";
 import { unreadCount } from "@/server/services/notifications";
@@ -35,6 +37,7 @@ import { t } from "@/i18n";
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const s = await requireStudentPage({ allowPasswordChange: true });
   const [brand, access, unread, linkRequests, promo, isSchool] = await Promise.all([getBrand(), getAccessState(s.user.id), unreadCount(s.user.id, s.user.schoolId), pendingLinkCount(s.user.id), promotionState(s.actor), isSchoolAccount(s.user.id)]);
+  const messagesUnread = await messagesUnreadTotal(s.actor).catch(() => 0);
   const groups: NavGroup[] = [
     { items: [{ href: "/student", label: t("student.dashboard"), icon: <LayoutDashboard /> }] },
     {
@@ -75,7 +78,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
         { href: "/student/timetable", label: "My Timetable", icon: <ClipboardList /> },
       ],
     },
-    { title: "Community", items: [{ href: "/student/forum", label: t("student.forum"), icon: <MessagesSquare /> }, { href: "/student/ideas", label: "Ideas Box", icon: <Sun /> }] },
+    { title: "Community", items: [{ href: "/student/forum", label: t("student.forum"), icon: <MessagesSquare /> }, { href: "/student/messages", label: "Messages", icon: <MessageCircle />, badge: messagesUnread }, { href: "/student/ideas", label: "Ideas Box", icon: <Sun /> }] },
     {
       title: "Account",
       items: [

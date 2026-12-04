@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   "codes.generate": { group: "Access Codes", description: "Generate access codes" },
   "codes.manage": { group: "Access Codes", description: "Suspend, revoke, restore and extend access" },
   "forum.manage": { group: "Communication", description: "Moderate the student forum: rooms, messages, suspensions and forum settings" },
+  "messages.moderate": { group: "Communication", description: "Moderate Messages: groups, members, reports, blocked messages and pauses (rules stay with the Developer)" },
   "notifications.send": { group: "Communication", description: "Send announcements and notifications" },
   "analytics.view": { group: "Analytics", description: "View analytics and reports" },
 } as const;

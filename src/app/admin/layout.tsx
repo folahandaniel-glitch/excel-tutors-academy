@@ -39,7 +39,9 @@ import {
   MessagesSquare,
   Scale,
   Sun,
+  MessageCircle,
 } from "lucide-react";
+import { unreadTotal as messagesUnreadTotal } from "@/server/services/messages";
 import { AppShell, type NavGroup, type NavItem } from "@/components/shell/app-shell";
 import { can, type Permission, type SuperCapability } from "@/core/permissions";
 import { getSession } from "@/server/http";
@@ -58,6 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (s.user.userType === "STUDENT") redirect("/student");
   if (s.user.userType === "PARENT") redirect("/parent");
   const [brand, unread, openAppeals] = await Promise.all([getBrand(), unreadCount(s.user.id, s.user.schoolId), openAppealCount(s.user.schoolId)]);
+  const messagesUnread = await messagesUnreadTotal(s.actor).catch(() => 0);
   const a = s.actor;
   const groups: { title?: string; items: Item[] }[] = [
     { items: [{ href: "/admin", label: "Dashboard", icon: <LayoutDashboard /> }] },
@@ -125,6 +128,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/rewards", label: "Rewards & Awards", icon: <Trophy />, perm: "results.view" },
         { href: "/admin/notifications", label: "Notifications", icon: <Bell />, badge: unread },
         { href: "/admin/forum", label: "Student Forum", icon: <MessagesSquare />, perm: "forum.manage" },
+        { href: "/admin/messages", label: "Messages", icon: <MessageCircle />, badge: messagesUnread },
+        { href: "/admin/messages/control", label: "Messages control centre", icon: <ShieldCheck />, perm: "messages.moderate" },
         { href: "/admin/certificates", label: "Certificates", icon: <BadgeCheck />, perm: "super.settings" },
       ],
     },

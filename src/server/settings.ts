@@ -167,6 +167,27 @@ export const SETTING_SCHEMAS = {
     communityEnabled: z.boolean(),
     communityRules: z.string().max(2000),
   }),
+  /** Messages (Community → Messages): private-chat policy, features and retention. Set by the Developer. */
+  messages: z.object({
+    enabled: z.boolean(),
+    staffStaff: z.boolean(),
+    parentStaff: z.boolean(),
+    /** OFF | ALL_STAFF: may students start private chats with the administration. */
+    studentStaff: z.enum(["OFF", "ALL_STAFF"]),
+    /** Students may post in their class group (otherwise only administrators post there). */
+    studentsPostInClassGroups: z.boolean(),
+    parentsPostInPta: z.boolean(),
+    attachments: z.boolean(),
+    voiceNotes: z.boolean(),
+    showLastSeen: z.boolean(),
+    editWindowMin: z.number().int().min(0).max(1440),
+    deleteWindowMin: z.number().int().min(0).max(10080),
+    retentionDays: z.number().int().min(30).max(3650),
+    /** Refused messages in 24 hours that pause the sender (shared forum suspension); 0 = never. */
+    autoPauseAfter: z.number().int().min(0).max(100),
+    allowedWords: z.string().max(4000),
+    allowedDomains: z.string().max(2000),
+  }),
   promotion: z
     .object({
       enabled: z.boolean(),
@@ -340,6 +361,23 @@ export const SETTING_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
     intro: "Prepare for international examinations with original practice in the style of IELTS, TOEFL, SAT and international checkpoint tests, plus advanced study materials.",
     lockedMessage: "This area is for Premium students. Ask the school for a Premium access code, then enter it on your dashboard.",
     disclaimer: "Practice questions are original and written for EXCEL TUTORS ACADEMY. IELTS, TOEFL, SAT and Cambridge Checkpoint are trademarks of their owners, who are not connected with this platform.",
+  },
+  messages: {
+    enabled: true,
+    staffStaff: true,
+    parentStaff: true,
+    studentStaff: "ALL_STAFF",
+    studentsPostInClassGroups: false,
+    parentsPostInPta: true,
+    attachments: true,
+    voiceNotes: true,
+    showLastSeen: true,
+    editWindowMin: 15,
+    deleteWindowMin: 60,
+    retentionDays: 365,
+    autoPauseAfter: 5,
+    allowedWords: "",
+    allowedDomains: "youtube.com, youtu.be, drive.google.com, docs.google.com",
   },
   parents: { registrationOpen: true, showResults: true, showStudyProgress: true, welcome: "Follow your child's learning, results and study timetable. To add a child, send a link request with the child's Student ID; it becomes active once it is confirmed.", linkPolicy: "CHILD", childCanRemove: false, communityEnabled: true, communityRules: "This community is for education and parenting only. Be respectful. Never share a phone number, e-mail, home address, location or social-media contact, and do not invite anyone to talk elsewhere. No flirting, dating, adult content, insults, adverts or money requests. Do not try to contact students here. To reach the school, use Contact School Administration. Moderators can read every message." },
   // Nigerian school year: third term ends late July, the new session begins in mid-September.
